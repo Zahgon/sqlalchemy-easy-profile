@@ -55,9 +55,7 @@ class EasyProfileMiddleware(object):
 
     def _ignore_request(self, path):
         """Check to see if we should ignore the request."""
-        return any(re.match(pattern, path) for pattern in self.exclude_path)
+        pass
 
     def _report_stats(self, path, stats):
-        if (stats["total"] >= self.min_query_count and
-                stats["duration"] >= self.min_time):
-            self.reporter.report(path, stats)
+        pass

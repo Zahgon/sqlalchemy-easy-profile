@@ -23,12 +23,7 @@ OPERATOR_REGEX = re.compile("(%s) *." % "|".join(SQL_OPERATORS), re.IGNORECASE)
 
 
 def _get_object_name(obj):
-    module = getattr(obj, "__module__", inspect.getmodule(obj).__name__)
-    if hasattr(obj, "__qualname__"):
-        name = obj.__qualname__
-    else:
-        name = obj.__name__
-    return module + "." + name
+    pass
 
 
 _DebugQuery = namedtuple(
@@ -41,7 +36,7 @@ class DebugQuery(_DebugQuery):
 
     @property
     def duration(self):
-        return self.end_time - self.start_time
+        pass
 
 
 class SessionProfiler:
@@ -93,29 +88,13 @@ class SessionProfiler:
         def decorator(func):
 
             @functools.wraps(func)
-            def wrapper(*args, **kwargs):
-                if path_callback is not None:
-                    _path = path_callback(func, *args, **kwargs)
-                else:
-                    _path = path or _get_object_name(func)
-
-                self.begin()
-                try:
-                    result = func(*args, **kwargs)
-                finally:
-                    self.commit()
-                    reporter.report(_path, self.stats)
-                return result
-
-            return wrapper
+            pass
 
         return decorator
 
     @property
     def stats(self):
-        if self._stats is None:
-            self._reset_stats()
-        return self._stats
+        pass
 
     def begin(self):
         """Begin profiling session.
@@ -123,15 +102,7 @@ class SessionProfiler:
         :raises AssertionError: When the session is already alive.
 
         """
-        if self.alive:
-            raise AssertionError("Profiling session has already begun")
-
-        self.alive = True
-        self.queries = Queue()
-        self._reset_stats()
-
-        event.listen(self.engine, self._before, self._before_cursor_execute)
-        event.listen(self.engine, self._after, self._after_cursor_execute)
+        pass
 
     def commit(self):
         """Commit profiling session.
@@ -139,48 +110,19 @@ class SessionProfiler:
         :raises AssertionError: When the session is not alive.
 
         """
-        if not self.alive:
-            raise AssertionError("Profiling session is already committed")
-
-        self.alive = False
-        self._get_stats()
-
-        event.remove(self.engine, self._before, self._before_cursor_execute)
-        event.remove(self.engine, self._after, self._after_cursor_execute)
+        pass
 
     def _get_stats(self):
         """Calculate and returns session statistics."""
-        while not self.queries.empty():
-            query = self.queries.get()
-            self._stats["call_stack"].append(query)
-            match = OPERATOR_REGEX.match(query.statement)
-            if match:
-                self._stats[match.group(1).lower()] += 1
-                self._stats["total"] += 1
-                self._stats["duration"] += query.duration
-                duplicates = self._stats["duplicates"].get(query.statement, -1)
-                self._stats["duplicates"][query.statement] = duplicates + 1
-
-        return self._stats
+        pass
 
     def _reset_stats(self):
-        self._stats = OrderedDict()
-        self._stats["db"] = self.db_name
-
-        for operator in SQL_OPERATORS:
-            self._stats[operator] = 0
-
-        self._stats["total"] = 0
-        self._stats["duration"] = 0
-        self._stats["call_stack"] = []
-        self._stats["duplicates"] = Counter()
+        pass
 
     def _before_cursor_execute(self, conn, cursor, statement, parameters,
                                context, executemany):
-        context._query_start_time = _timer()
+        pass
 
     def _after_cursor_execute(self, conn, cursor, statement, parameters,
                               context, executemany):
-        self.queries.put(DebugQuery(
-            statement, parameters, context._query_start_time, _timer()
-        ))
+        pass
